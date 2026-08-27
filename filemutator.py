@@ -126,6 +126,17 @@ class mutate_manager:
           if banop in opl:
             banflag = True
             break
+        # The exclusion data is not symmetric: there are pairs where A lists B
+        # but B does not list A. Checking only the new operator's own list lets
+        # through chains that an operator already in the chain excludes, so the
+        # reverse direction has to be checked too. Chains are sorted below, so
+        # they carry no order information that an order-dependent (one-way)
+        # check could rely on.
+        if not banflag:
+          for chain_op in opl:
+            if aop[0] in self.op_dict[chain_op].mOP.__exclusion_op__[seedtype]:
+              banflag = True
+              break
         if not banflag and aop[0] not in opl:
           append_op = []
           append_op += aop
